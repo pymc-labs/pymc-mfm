@@ -1,0 +1,38 @@
+.gitignore
+  h_d36ca8649a0e95 1-28
+.python-version
+  h_d36ca8649a0e95 1
+README.md
+  h_d36ca8649a0e95 1-76
+environment.yml
+  h_d36ca8649a0e95 1-7
+pyproject.toml
+  h_d36ca8649a0e95 1-34
+src/pymc_mfm/__init__.py
+  h_d36ca8649a0e95 1
+src/pymc_mfm/data/__init__.py
+  h_d36ca8649a0e95 1
+src/pymc_mfm/diagnostics/__init__.py
+  h_d36ca8649a0e95 1
+src/pymc_mfm/inference/__init__.py
+  h_d36ca8649a0e95 1
+src/pymc_mfm/model/__init__.py
+  h_d36ca8649a0e95 1
+src/pymc_mfm/plotting/__init__.py
+  h_d36ca8649a0e95 1
+src/pymc_mfm/training/__init__.py
+  h_d36ca8649a0e95 1
+uv.lock
+  h_d36ca8649a0e95 1-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "32d5785abfe943f329fa0f1d6825f9e4e71d7b0d",
+  "prompts": {},
+  "humans": {
+    "h_d36ca8649a0e95": {
+      "author": "Carlos Trujillo <carlangastr@gmail.com>"
+    }
+  }
+}
