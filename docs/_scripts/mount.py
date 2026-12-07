@@ -8,9 +8,9 @@ the Console at ``/console/``, with a copy of the landing page at ``/``.
 page has ``<base href="/<prefix>/">`` before any element with a URL so its
 relative links and assets also resolve correctly from its copy at ``OUT/index.html``.
 
-``OUT/robots.txt`` is the host's crawler policy, the same as pymc-labs.com: search
-engines may index every page, AI training crawlers may not. ``--noindex`` (staging hosts)
-instead asks every crawler to stay away and marks the landing page noindex.
+``OUT/robots.txt`` lets search engines index every page, reserves AI training rights,
+and blocks selected AI crawlers. ``--noindex`` (staging hosts) instead asks every
+crawler to stay away and marks the landing page noindex.
 
 ``--site-url`` is the host's public origin. Quarto writes its own ``site-url``
 (``docs/_quarto.yml``) into the built pages: in share-image addresses, and in the script
@@ -43,19 +43,18 @@ from urllib.parse import urlsplit
 CHARSET = '<meta charset="utf-8">'
 
 
-# The pymc-labs.com policy (EU DSM Directive 2019/790, Art. 4): search yes, AI training no.
+# Based on the pymc-labs.com policy (EU DSM Directive 2019/790, Art. 4).
 AI_TRAINING_CRAWLERS = (
     "Amazonbot",
     "Applebot-Extended",
     "Bytespider",
     "CCBot",
     "ClaudeBot",
-    "Google-Extended",
     "GPTBot",
     "meta-externalagent",
 )
 ROBOTS = (
-    "# PyMC MFM, by PyMC Labs: the crawler policy of https://www.pymc-labs.com/robots.txt.\n"
+    "# PyMC MFM, by PyMC Labs. Based on https://www.pymc-labs.com/robots.txt.\n"
     "\n"
     "# Content signals (EU DSM Directive 2019/790, Art. 4):\n"
     "# search=yes: standard search indexing is permitted\n"
@@ -64,7 +63,7 @@ ROBOTS = (
     "Content-Signal: search=yes,ai-train=no\n"
     "Allow: /\n"
     "\n"
-    "# AI training crawlers: disallow (ai-train=no reservation)\n"
+    "# Selected AI training crawlers: disallow\n"
     + "\n".join(f"User-agent: {agent}\nDisallow: /\n" for agent in AI_TRAINING_CRAWLERS)
 )
 ROBOTS_NOINDEX = "# A staging host: no crawler may index it.\nUser-agent: *\nDisallow: /\n"
@@ -102,7 +101,7 @@ def with_canonical(page_html: str, url: str, name: str) -> str:
 
 
 def robots(noindex: bool, sitemap: str | None) -> str:
-    """The host's ``robots.txt``: closed on staging, otherwise the pymc-labs.com policy."""
+    """The host's ``robots.txt``: closed on staging, otherwise the public policy."""
     if noindex:
         return ROBOTS_NOINDEX
     if sitemap is None:

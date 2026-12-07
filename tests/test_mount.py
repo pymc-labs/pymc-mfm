@@ -95,14 +95,15 @@ QUARTO_SITEMAP = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
-def test_robots_follow_the_pymc_labs_policy(site: Path, tmp_path: Path) -> None:
+def test_public_robots_allows_google_extended(site: Path, tmp_path: Path) -> None:
     (site / "robots.txt").write_text("Sitemap: https://example.github.io/x\n", encoding="utf-8")
     out = tmp_path / "out"
     mount.mount(site, out)
 
     robots = (out / "robots.txt").read_text(encoding="utf-8")
     assert "User-agent: *\nContent-Signal: search=yes,ai-train=no\nAllow: /\n" in robots
-    for agent in ("GPTBot", "CCBot", "ClaudeBot", "Google-Extended"):
+    assert "User-agent: Google-Extended" not in robots
+    for agent in ("GPTBot", "CCBot", "ClaudeBot"):
         assert f"User-agent: {agent}\nDisallow: /\n" in robots
     assert "Sitemap:" not in robots  # no public origin given
     assert not (out / "docs" / "robots.txt").exists()  # Quarto's copy names the wrong host
