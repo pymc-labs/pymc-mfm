@@ -330,6 +330,38 @@ class Model:
         if calibration is not None:
             self.calibration = Calibration.load(calibration)
 
+    @classmethod
+    def from_pretrained(
+        cls,
+        repo_id: str,
+        *,
+        filename: str = "river2_axial_mix_288k.pt",
+        revision: str | None = None,
+        token: str | bool | None = None,
+        calibration_filename: str | None = None,
+        legacy: bool = False,
+    ) -> Model:
+        """Download a River-2 checkpoint from Hugging Face Hub and load it."""
+        from huggingface_hub import hf_hub_download
+
+        ckpt_path = hf_hub_download(
+            repo_id=repo_id,
+            filename=filename,
+            revision=revision,
+            token=token,
+        )
+        cal_path = (
+            hf_hub_download(
+                repo_id=repo_id,
+                filename=calibration_filename,
+                revision=revision,
+                token=token,
+            )
+            if calibration_filename is not None
+            else None
+        )
+        return cls(ckpt_path, calibration=cal_path, legacy=legacy)
+
     def fit(
         self,
         spend,

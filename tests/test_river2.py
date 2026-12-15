@@ -197,3 +197,32 @@ def test_observed_mask_and_prior_scale(river2_model: Model) -> None:
         river2_model.fit(spend, controls, sales, observed=np.zeros(len(sales), dtype=bool))
     with pytest.raises(ValueError):
         river2_model.fit(spend, controls, sales, prior_scale=0.0)
+
+
+def test_from_pretrained_downloads_and_loads_checkpoint(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import hashlib
+
+    import huggingface_hub
+
+    import pymc_mfm.river2.encoder as river2_encoder
+
+    ckpt = tmp_path / "river2_test.pt"
+    torch.manual_seed(0)
+    encoder = Response().eval()
+    torch.save({"config": {}, "state": encoder.state_dict()}, ckpt)
+    monkeypatch.setattr(river2_encoder, "CHECKPOINT", hashlib.sha256(ckpt.read_bytes()).hexdigest())
+
+    calls: list[dict[str, object]] = []
+
+    def fake_download(**kwargs: object) -> str:
+        calls.append(kwargs)
+        return str(ckpt)
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", fake_download)
+    loaded = Model.from_pretrained("example-org/river2-test", filename="river2_test.pt")
+    assert isinstance(loaded, Model)
+    assert len(calls) == 1
+    assert calls[0]["repo_id"] == "example-org/river2-test"
+    assert calls[0]["filename"] == "river2_test.pt"
